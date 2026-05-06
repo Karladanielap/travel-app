@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Trip {
+  id              String          @id @default(cuid())
+  name            String
+  destination     String
+  startDate       DateTime
+  endDate         DateTime
+  tripType        String
+  travelerCount   Int             @default(1)
+  kidsCount       Int             @default(0)
+  travelerProfile String          @default("single")
+  itinerary       ItineraryItem[]
+  outfits         Outfit[]
+  notes           Note[]
+  flights         Flight[]
+  tickets         Ticket[]
+  routeStops      RouteStop[]
+  cruisePlans     CruisePlan[]
+  packingList     PackingList?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model Flight {
+  id             String   @id @default(cuid())
+  tripId         String
+  airline        String
+  flightNumber   String
+  departureAt    DateTime
+  arrivalAt      DateTime
+  status         String   @default("planned")
+  confirmation   String?
+  trip           Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+}
+
+model Ticket {
+  id            String   @id @default(cuid())
+  tripId        String
+  placeName     String
+  ticketDate    DateTime?
+  status        String   @default("planned")
+  bookingUrl    String?
+  notes         String?
+  trip          Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+}
+
+model RouteStop {
+  id            String   @id @default(cuid())
+  tripId        String
+  dayDate       DateTime
+  title         String
+  location      String
+  orderIndex    Int      @default(0)
+  travelMode    String?  
+  trip          Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+}
+
+model CruisePlan {
+  id            String   @id @default(cuid())
+  tripId        String
+  provider      String
+  shipName      String?
+  reservationId String?
+  sailDate      DateTime?
+  notes         String?
+  trip          Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+}
+
+model ItineraryItem {
+  id        String   @id @default(cuid())
+  tripId    String
+  title     String
+  date      DateTime
+  location  String?
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model PackingList {
+  id        String        @id @default(cuid())
+  tripId    String        @unique
+  trip      Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  items     PackingItem[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model PackingItem {
+  id            String      @id @default(cuid())
+  packingListId String
+  category      String      @default("Essentials")
+  name          String
+  packed        Boolean     @default(false)
+  packingList   PackingList @relation(fields: [packingListId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+}
+
+model Outfit {
+  id            String   @id @default(cuid())
+  tripId         String
+  day            DateTime
+  occasion       String?
+  styleSummary   String
+  clothingItems  String
+  accessories    String?
+  photoUrl       String?
+  trip           Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  tripId    String
+  title     String
+  body      String
+  remindAt  DateTime?
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}

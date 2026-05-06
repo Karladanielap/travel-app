@@ -1,0 +1,19 @@
+{
+  "name": "travel-app",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "backend",
+    "mobile"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace backend run dev",
+    "dev:mobile": "npm --workspace mobile run start",
+    "dev": "echo 'Run backend and mobile in separate terminals: npm run dev:backend / npm run dev:mobile'"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~4.0.1",
+    "react-dom": "18.3.1",
+    "react-native-web": "~0.19.13"
+  }
+}
